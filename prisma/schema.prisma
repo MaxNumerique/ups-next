@@ -1,0 +1,25 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Route {
+  id         Int        @id @default(autoincrement())
+  name       String
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  waypoints  Waypoint[]
+}
+
+model Waypoint {
+  id       Int     @id @default(autoincrement())
+  route    Route   @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  routeId  Int
+  lat      Float
+  lng      Float
+  order    Int
+}
