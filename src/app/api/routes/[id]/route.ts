@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 export const runtime = 'nodejs'
+async function getIdParam(params: { id: string } | Promise<{ id: string }>) {
+  return 'then' in params ? (await params).id : params.id
+}
 
 export async function GET(
   _: NextRequest,
-  context: { params: { id: string } }
+  context: { params: { id: string } } | { params: Promise<{ id: string }> }
 ) {
-  const { id } = context.params
+  const id = await getIdParam(context.params)
 
   const route = await prisma.route.findUnique({
     where: { id },
@@ -28,12 +31,11 @@ export async function GET(
   })
 }
 
-
 export async function DELETE(
   _: NextRequest,
-  context: { params: { id: string } }
+  context: { params: { id: string } } | { params: Promise<{ id: string }> }
 ) {
-  const { id } = context.params
+  const id = await getIdParam(context.params)
 
   await prisma.route.delete({ where: { id } })
   return NextResponse.json({ message: 'Deleted' }, { status: 204 })
