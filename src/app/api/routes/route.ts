@@ -10,10 +10,10 @@ export async function GET() {
     include: { waypoints: { orderBy: { order: 'asc' } } },
     orderBy: { createdAt: 'desc' },
   })
-  const data = routes.map((r: { id: number; name: string; waypoints: { lat: number; lng: number }[] }) => ({
+  const data = routes.map((r) => ({
     id: r.id,
     name: r.name,
-    points: r.waypoints.map((w: { lat: number; lng: number }) => ({ lat: w.lat, lng: w.lng })),
+    points: r.waypoints.map((w) => ({ lat: w.lat, lng: w.lng })),
   }))
   return NextResponse.json(data)
 }

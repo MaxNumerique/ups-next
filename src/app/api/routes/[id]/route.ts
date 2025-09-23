@@ -5,16 +5,12 @@ export const runtime = 'nodejs'
 
 export async function GET(
   _: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  context: { params: { id: string } }
 ) {
-  const { id } = await context.params
-  const numId = Number(id)
-  if (!Number.isFinite(numId)) {
-    return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
-  }
+  const { id } = context.params
 
   const route = await prisma.route.findUnique({
-    where: { id: numId },
+    where: { id },
     include: { waypoints: { orderBy: { order: 'asc' } } },
   })
 
@@ -25,20 +21,20 @@ export async function GET(
   return NextResponse.json({
     id: route.id,
     name: route.name,
-    points: route.waypoints.map((w) => ({ lat: w.lat, lng: w.lng })),
+    points: route.waypoints.map((w) => ({
+      lat: w.lat,
+      lng: w.lng,
+    })),
   })
 }
 
+
 export async function DELETE(
   _: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  context: { params: { id: string } }
 ) {
-  const { id } = await context.params
-  const numId = Number(id)
-  if (!Number.isFinite(numId)) {
-    return NextResponse.json({ error: 'Invalid id' }, { status: 400 })
-  }
+  const { id } = context.params
 
-  await prisma.route.delete({ where: { id: numId } })
+  await prisma.route.delete({ where: { id } })
   return NextResponse.json({ message: 'Deleted' }, { status: 204 })
 }
