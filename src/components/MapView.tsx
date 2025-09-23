@@ -44,9 +44,9 @@ export default function MapView() {
 
   const [routeName, setRouteName] = useState<string>('')
   const [savedRoutes, setSavedRoutes] = useState<
-    { id: number; name: string; points: LatLngLiteral[] }[]
+    { id: string; name: string; points: LatLngLiteral[] }[]
   >([])
-  const [selectedRouteId, setSelectedRouteId] = useState<number | null>(null)
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null)
 
   const LIGHT_TILES = useMemo(
     () => ({
@@ -80,7 +80,7 @@ export default function MapView() {
     const load = async () => {
       const res = await fetch('/api/routes')
       if (res.ok) {
-        const data = (await res.json()) as { id: number; name: string; points: LatLngLiteral[] }[]
+        const data = (await res.json()) as { id: string; name: string; points: LatLngLiteral[] }[]
         setSavedRoutes(data)
       }
     }
@@ -95,14 +95,14 @@ export default function MapView() {
       body: JSON.stringify({ name: routeName.trim(), points }),
     })
     if (res.ok) {
-      const created = (await res.json()) as { id: number; name: string; points: LatLngLiteral[] }
+      const created = (await res.json()) as { id: string; name: string; points: LatLngLiteral[] }
       setSavedRoutes((prev) => [created, ...prev])
       setRouteName('')
     }
   }, [routeName, points])
 
   const loadRoute = useCallback(
-    (id: number) => {
+    (id: string) => {
       setSelectedRouteId(id)
       const r = savedRoutes.find((x) => x.id === id)
       if (r) setPoints(r.points)
@@ -226,7 +226,7 @@ export default function MapView() {
                   value={selectedRouteId ?? ''}
                   onChange={(e) => {
                     const v = e.target.value
-                    setSelectedRouteId(v ? parseInt(v, 10) : null)
+                    setSelectedRouteId(v || null)
                   }}
                 >
                   <option value="">— Sélectionnez un itinéraire —</option>
@@ -240,7 +240,7 @@ export default function MapView() {
                   <button
                     className="btn btn-outline btn-primary flex-1"
                     onClick={() => {
-                      if (selectedRouteId != null) loadRoute(selectedRouteId)
+                      if (selectedRouteId) loadRoute(selectedRouteId)
                     }}
                     disabled={selectedRouteId == null}
                   >
